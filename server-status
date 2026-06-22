@@ -4,16 +4,26 @@ echo "=================================================="
 echo "          SERVER DETAILED STATUS REPORT           "
 echo "=================================================="
 
-# 1. CPU Information
+# 1. CPU & RAM
 echo -e "\n[1] CPU DETAILS:"
 lscpu | grep "Model name:" | sed 's/Model name:[[:space:]]*//' | awk '{print "• CPU Model : " $0}'
 lscpu | grep "^CPU(s):" | sed 's/CPU(s):[[:space:]]*//' | awk '{print "• Total Cores: " $0 " Cores"}'
 
-# 2. RAM Information (GiB)
 echo -e "\n[2] RAM (MEMORY) STATUS:"
 free -h | grep Mem | awk '{print "• Total RAM : " $2 "\n• Used RAM  : " $3 "\n• Free RAM  : " $4}'
 
-# 3. Disk Storage Information
+# 2. Disk
 echo -e "\n[3] DISK STORAGE STATUS (Root):"
 df -h / | awk 'NR==2 {print "• Total Disk: " $2 "\n• Used Disk : " $3 " (" $5 ")\n• Free Disk : " $4}'
+
+# 3. Network Traffic (eth0 ကို အသုံးပြုထားသည်)
+echo -e "\n[4] TOTAL NETWORK TRAFFIC (eth0):"
+RX=$(cat /sys/class/net/eth0/statistics/rx_bytes)
+TX=$(cat /sys/class/net/eth0/statistics/tx_bytes)
+
+RX_GB=$(echo "scale=2; $RX / 1024 / 1024 / 1024" | bc)
+TX_GB=$(echo "scale=2; $TX / 1024 / 1024 / 1024" | bc)
+
+echo "• Total Received : $RX_GB GB"
+echo "• Total Sent     : $TX_GB GB"
 echo "=================================================="
